@@ -24,4 +24,4 @@ jobs:
 
     steps:
       - name: Trigger Forge Deployment
-        run: curl --fail --silent --show-error --request POST "${{ secrets.FORGE_DEPLOY_WEBHOOK }}"
+        run: curl --fail --silent --show-error --request GET "https://www.google.com" # Replace with your deployment webhook URL
