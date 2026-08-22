@@ -1,6 +1,6 @@
 <?php
 
-use App\Support\PowerGrid\WegonTheme;
+use App\Support\PowerGrid\AppTheme;
 use PowerComponents\LivewirePowerGrid\Components\Exports\OpenSpout\v5\ExportToCsv;
 use PowerComponents\LivewirePowerGrid\Components\Exports\OpenSpout\v5\ExportToXLS;
 use PowerComponents\LivewirePowerGrid\FilterAttributes\Boolean;
@@ -19,7 +19,7 @@ return [
     | Configure here the theme of your choice.
     */
 
-    'theme' => \App\Support\PowerGrid\AppTheme::class,
+    'theme' => AppTheme::class,
     // 'theme' => Tailwind::class,
     // 'theme' => \PowerComponents\LivewirePowerGrid\Themes\DaisyUI::class,
     // 'theme' => \PowerComponents\LivewirePowerGrid\Themes\Bootstrap5::class,

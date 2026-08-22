@@ -30,12 +30,12 @@ class RunAgentAction
 
     /**
      * @param  string|array<array-key, mixed>  $message  The user message to send
-     *                              this turn. A string is sent verbatim (use for
-     *                              natural-language prompts); an array is encoded
-     *                              to TOON — the format our agents expect their
-     *                              structured input in.
+     *                                                   this turn. A string is sent verbatim (use for
+     *                                                   natural-language prompts); an array is encoded
+     *                                                   to TOON — the format our agents expect their
+     *                                                   structured input in.
      * @param  string|null  $sessionId  Reuse an existing session for a multi-turn
-     *                                   conversation; null starts a fresh session.
+     *                                  conversation; null starts a fresh session.
      * @param  string|null  $agent  Which agent in config('services.anthropic.agents')
      *                              to use; null uses services.anthropic.default_agent.
      *
