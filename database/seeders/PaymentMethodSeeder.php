@@ -65,7 +65,7 @@ class PaymentMethodSeeder extends Seeder
                 ['code' => $data['code']],
                 [
                     'name' => $data['name'],
-                    'description' => $data['description'] ?? null,
+                    'description' => $data['description'],
                     'transaction_number_regex' => $data['transaction_number_regex'] ?? null,
                     'has_cancellation_fee' => $data['has_cancellation_fee'] ?? false,
                     'proof_of_payment_type' => $data['proof_of_payment_type'],

@@ -24,7 +24,14 @@ return new class extends Migration
             ->select(['id', 'actors'])
             ->orderBy('id')
             ->each(function (object $pendingAction): void {
-                $actorIds = json_decode($pendingAction->actors, true) ?: [];
+                $actorIds = json_decode((string) $pendingAction->actors, associative: true, flags: JSON_THROW_ON_ERROR);
+
+                if (! is_array($actorIds)) {
+                    throw new RuntimeException("Pending action [{$pendingAction->id}] has invalid actors.");
+                }
+
+                /** @var list<int> $actorIds */
+                $actorIds = array_values(array_filter($actorIds, is_int(...)));
                 $organisationIds = DB::table('users')
                     ->whereIn('id', $actorIds)
                     ->pluck('current_organisation_id', 'id');
