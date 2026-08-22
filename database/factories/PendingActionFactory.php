@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Priority;
+use App\Models\Organisation;
 use App\Models\PendingAction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,6 +18,7 @@ class PendingActionFactory extends Factory
     public function definition(): array
     {
         return [
+            'organisation_id' => Organisation::factory(),
             'actors' => [fake()->numberBetween(1, 100)],
             'notes' => fake()->sentence(),
             'action_type' => fake()->word(),

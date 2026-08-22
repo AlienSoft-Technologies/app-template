@@ -4,10 +4,12 @@ use App\Livewire\Organisations\CreateOrganisation;
 use App\Livewire\Organisations\OrganisationSwitcher;
 use App\Livewire\Organisations\Settings;
 use App\Livewire\Organisations\StaffManager;
+use App\Livewire\PendingActions\PendingActionsNavItem;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Industry;
 use App\Models\Organisation;
+use App\Models\PendingAction;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Http\UploadedFile;
@@ -60,6 +62,43 @@ it('serves the organisation dashboard under its slug', function () {
         ->assertOk();
 
     expect(route('organisation.dashboard', $organisation))->toContain('/acme-collections/dashboard');
+});
+
+it('shows the pending actions menu item for an organisation member', function () {
+    $owner = User::factory()->create();
+    $organisation = Organisation::createForOwner($owner, 'Acme Collections');
+
+    $this->actingAs($owner)
+        ->get(route('organisation.dashboard', $organisation))
+        ->assertOk()
+        ->assertSee('Pending Actions')
+        ->assertSee(route('organisation.pending-actions.index', $organisation), false);
+});
+
+it('shows the active organisation pending action count in the sidebar', function () {
+    $owner = User::factory()->create();
+    $organisation = Organisation::createForOwner($owner, 'Acme Collections');
+    $otherOrganisation = Organisation::createForOwner($owner, 'Other Collections');
+    $owner->switchOrganisation($organisation);
+
+    $pendingActions = PendingAction::factory()->count(2)->create([
+        'organisation_id' => $organisation->id,
+        'actors' => [$owner->id],
+    ]);
+    PendingAction::factory()->create([
+        'organisation_id' => $otherOrganisation->id,
+        'actors' => [$owner->id],
+    ]);
+
+    $sidebarItem = Livewire::actingAs($owner)
+        ->test(PendingActionsNavItem::class, ['organisation' => $organisation])
+        ->assertSee('2');
+
+    $pendingActions->first()->delete();
+
+    $sidebarItem
+        ->dispatch('pending-actions-updated')
+        ->assertSee('1');
 });
 
 it('redirects the bare organisation settings url to the general page', function () {

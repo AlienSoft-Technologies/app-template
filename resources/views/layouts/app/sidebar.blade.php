@@ -20,6 +20,8 @@
                     <flux:sidebar.item icon="squares-2x2" :href="route('organisation.dashboard', $currentOrganisation)" :current="request()->routeIs('organisation.dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+
+                    <livewire:pending-actions.pending-actions-nav-item :organisation="$currentOrganisation" />
                 </flux:sidebar.nav>
             @endif
 

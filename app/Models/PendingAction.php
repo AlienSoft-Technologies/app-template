@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToOrganisation;
 use App\Enums\Priority;
 use Database\Factories\PendingActionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int $organisation_id
  * @property string|null $actionable_type
  * @property int|null $actionable_id
  * @property list<int> $actors
@@ -24,11 +26,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Organisation $organisation
  */
 class PendingAction extends Model
 {
     /** @use HasFactory<PendingActionFactory> */
-    use HasFactory, SoftDeletes;
+    use BelongsToOrganisation, HasFactory, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -36,6 +39,7 @@ class PendingAction extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'organisation_id',
         'actors',
         'notes',
         'action_type',
@@ -54,6 +58,7 @@ class PendingAction extends Model
     {
         return [
             'id' => 'integer',
+            'organisation_id' => 'integer',
             'actors' => 'array',
             'due_at' => 'datetime',
             'priority' => Priority::class,

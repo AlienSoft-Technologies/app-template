@@ -35,6 +35,6 @@ class TestPendingTaskAction
             action_button_title: __('Open Dashboard'),
         );
 
-        return $this->createPendingTask->handle($data);
+        return $this->createPendingTask->handle($data, organisation: $organisation);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Actions\PendingActions;
 
 use App\Data\PendingTaskData;
+use App\Models\Organisation;
 use App\Models\PendingAction;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,9 +13,10 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CreatePendingTaskAction
 {
-    public function handle(PendingTaskData $data, ?Model $actionable = null): PendingAction
+    public function handle(PendingTaskData $data, ?Model $actionable = null, ?Organisation $organisation = null): PendingAction
     {
         $action = new PendingAction([
+            'organisation_id' => $organisation?->getKey(),
             'actors' => $data->actors,
             'notes' => $data->notes,
             'action_type' => $data->action_type,
