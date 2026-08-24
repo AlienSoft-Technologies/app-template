@@ -70,6 +70,28 @@ class Security extends Component
     public string $deletingPasskeyName = '';
 
     /**
+     * @var array<int, array{id: int, name: string, created_at_diff: string, last_used_at_diff: string|null}>
+     */
+    #[Locked]
+    public array $apiTokens = [];
+
+    #[Validate('required|string|max:255', onUpdate: false)]
+    public string $tokenName = '';
+
+    #[Locked]
+    public string $plainTextToken = '';
+
+    public bool $showTokenModal = false;
+
+    public bool $showRevokeTokenModal = false;
+
+    #[Locked]
+    public ?int $revokingTokenId = null;
+
+    #[Locked]
+    public string $revokingTokenName = '';
+
+    /**
      * Mount the component.
      */
     public function mount(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
@@ -90,6 +112,8 @@ class Security extends Component
         if ($this->canManagePasskeys) {
             $this->loadPasskeys();
         }
+
+        $this->loadApiTokens();
     }
 
     /**
@@ -174,6 +198,87 @@ class Security extends Component
         $this->showDeleteModal = false;
         $this->deletingPasskeyId = null;
         $this->deletingPasskeyName = '';
+    }
+
+    /**
+     * Load token metadata. Sanctum stores the actual token value as a hash.
+     */
+    public function loadApiTokens(): void
+    {
+        $this->apiTokens = Auth::user()->tokens()
+            ->select(['id', 'name', 'created_at', 'last_used_at'])
+            ->latest()
+            ->get()
+            ->map(fn ($token) => [
+                'id' => $token->id,
+                'name' => $token->name,
+                'created_at_diff' => $token->created_at->diffForHumans(),
+                'last_used_at_diff' => $token->last_used_at?->diffForHumans(),
+            ])
+            ->all();
+    }
+
+    /**
+     * Issue a new API token and reveal its plaintext value exactly once.
+     */
+    public function createApiToken(): void
+    {
+        $this->validateOnly('tokenName');
+
+        $this->plainTextToken = Auth::user()->createToken($this->tokenName)->plainTextToken;
+        $this->reset('tokenName');
+        $this->loadApiTokens();
+        $this->showTokenModal = true;
+    }
+
+    /**
+     * Remove the plaintext API token from Livewire state once the user closes it.
+     */
+    public function closeTokenModal(): void
+    {
+        $this->showTokenModal = false;
+        $this->plainTextToken = '';
+    }
+
+    /**
+     * Show the confirmation dialog for a token owned by the signed-in user.
+     */
+    public function confirmRevokeToken(int $tokenId): void
+    {
+        $token = Auth::user()->tokens()->findOrFail($tokenId);
+
+        $this->revokingTokenId = $token->id;
+        $this->revokingTokenName = $token->name;
+        $this->showRevokeTokenModal = true;
+    }
+
+    /**
+     * Revoke the selected API token.
+     */
+    public function revokeApiToken(): void
+    {
+        if (! $this->revokingTokenId) {
+            return;
+        }
+
+        Auth::user()->tokens()->whereKey($this->revokingTokenId)->delete();
+
+        $name = $this->revokingTokenName;
+
+        $this->closeRevokeTokenModal();
+        $this->loadApiTokens();
+
+        Flux::toast(variant: 'success', text: __(':name revoked.', ['name' => $name]));
+    }
+
+    /**
+     * Close the API-token revocation confirmation dialog.
+     */
+    public function closeRevokeTokenModal(): void
+    {
+        $this->showRevokeTokenModal = false;
+        $this->revokingTokenId = null;
+        $this->revokingTokenName = '';
     }
 
     /**

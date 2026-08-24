@@ -291,6 +291,54 @@
                 </div>
             </section>
         @endif
+        <section class="mt-12">
+            <flux:heading>{{ __('API tokens') }}</flux:heading>
+            <flux:subheading>
+                {{ __('Create tokens for systems that use the REST API. Tokens are shown only once.') }}
+                <a href="{{ route('docs.index') }}" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">
+                    {{ __('Read the API documentation') }}
+                </a>
+            </flux:subheading>
+
+            <div class="mt-6 flex flex-col space-y-6 text-sm" wire:cloak>
+                <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700">
+                    @forelse ($apiTokens as $token)
+                        <div class="flex items-center justify-between gap-4 p-4 {{ ! $loop->last ? 'border-b border-zinc-200 dark:border-zinc-700' : '' }}">
+                            <div class="flex items-center gap-4">
+                                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                                    <flux:icon.code-bracket class="size-5 text-zinc-500 dark:text-zinc-400" />
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="font-medium tracking-tight">{{ $token['name'] }}</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ __('Created :time', ['time' => $token['created_at_diff']]) }}
+                                        <span class="mx-1 opacity-50">/</span>
+                                        {{ $token['last_used_at_diff'] ? __('Last used :time', ['time' => $token['last_used_at_diff']]) : __('Never used') }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <x-button variant="flat" negative size="sm" icon="trash" wire:click="confirmRevokeToken({{ $token['id'] }})" />
+                        </div>
+                    @empty
+                        <div class="p-8 text-center">
+                            <p class="font-medium">{{ __('No API tokens yet') }}</p>
+                            <flux:text class="mt-1">{{ __('Create one to start calling the REST API.') }}</flux:text>
+                        </div>
+                    @endforelse
+                </div>
+
+                <form wire:submit="createApiToken" class="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <x-input wire:model="tokenName" class="w-full" :placeholder="__('e.g. Accounting integration')" required>
+                        <x-slot:label><x-required-label>{{ __('Token name') }}</x-required-label></x-slot:label>
+                    </x-input>
+
+                    <x-button primary type="submit" spinner="createApiToken" class="sm:mt-7">
+                        {{ __('Create token') }}
+                    </x-button>
+                </form>
+            </div>
+        </section>
     </x-settings.user-layout>
 
     <flux:modal
@@ -322,6 +370,43 @@
                 >
                     {{ __('Remove passkey') }}
                 </x-button>
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal name="api-token-modal" class="max-w-md md:min-w-md" @close="closeTokenModal" wire:model="showTokenModal">
+        <div class="space-y-6">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Copy your API token') }}</flux:heading>
+                <flux:text>{{ __('This is the only time the token will be shown. Store it somewhere safe.') }}</flux:text>
+            </div>
+
+            <div class="flex items-center gap-2" x-data="{ copied: false, async copy() { await navigator.clipboard.writeText($wire.plainTextToken); this.copied = true; setTimeout(() => this.copied = false, 1500); } }">
+                <div class="flex w-full items-stretch rounded-xl border border-zinc-200 dark:border-zinc-700">
+                    <input type="text" readonly value="{{ $plainTextToken }}" class="w-full p-3 font-mono text-xs text-zinc-900 outline-none dark:text-zinc-100" />
+                    <button type="button" @click="copy()" class="cursor-pointer border-l border-zinc-200 px-3 dark:border-zinc-600" aria-label="{{ __('Copy token') }}">
+                        <flux:icon.document-duplicate x-show="!copied" variant="outline" />
+                        <flux:icon.check x-show="copied" variant="solid" class="text-green-500" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <x-button primary wire:click="closeTokenModal">{{ __('Done') }}</x-button>
+            </div>
+        </div>
+    </flux:modal>
+
+    <flux:modal name="revoke-api-token-modal" class="max-w-md md:min-w-md" @close="closeRevokeTokenModal" wire:model="showRevokeTokenModal">
+        <div class="space-y-6">
+            <div class="space-y-2">
+                <flux:heading size="lg">{{ __('Revoke API token') }}</flux:heading>
+                <flux:text>{{ __('Are you sure you want to revoke ":name"? Any system using it will lose API access immediately.', ['name' => $revokingTokenName]) }}</flux:text>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <x-button variant="outline" secondary wire:click="closeRevokeTokenModal">{{ __('Cancel') }}</x-button>
+                <x-button negative wire:click="revokeApiToken" spinner="revokeApiToken">{{ __('Revoke token') }}</x-button>
             </div>
         </div>
     </flux:modal>

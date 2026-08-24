@@ -375,6 +375,83 @@ select:focus[data-flux-control] {
     display: none !important;
 }
 
+/* Public API documentation rendered from the repository Markdown source. */
+.api-docs h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 2.5rem;
+}
+
+.api-docs h2 {
+    margin-top: 3rem;
+    border-bottom: 1px solid rgb(228 228 231);
+    padding-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.api-docs p,
+.api-docs li {
+    margin-top: 1rem;
+    color: rgb(82 82 91);
+    line-height: 1.75;
+}
+
+.dark .api-docs h2 {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .api-docs p,
+.dark .api-docs li {
+    color: rgb(212 212 216);
+}
+
+.api-docs pre {
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    background: #0B1430;
+    padding: 1rem;
+    color: white;
+}
+
+.api-docs code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875em;
+}
+
+.api-docs :not(pre) > code {
+    border-radius: 0.25rem;
+    background: rgb(244 244 245);
+    padding: 0.125rem 0.25rem;
+    color: #0B1430;
+}
+
+.dark .api-docs :not(pre) > code {
+    background: rgb(39 39 42);
+    color: white;
+}
+
+.api-docs table {
+    margin-top: 1.25rem;
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.api-docs th,
+.api-docs td {
+    border-bottom: 1px solid rgb(228 228 231);
+    padding: 0.75rem;
+    vertical-align: top;
+}
+
+.dark .api-docs th,
+.dark .api-docs td {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
 /* Livewire wire:navigate progress bar — gold instead of the default blue. */
 #nprogress .bar {
     background: var(--color-gold-400) !important;

@@ -13,6 +13,9 @@
                 </a>
 
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('docs.index') }}" class="hidden px-2 py-1 text-sm font-medium text-zinc-600 transition hover:text-[#E0B53D] sm:inline-flex dark:text-zinc-300 dark:hover:text-[#E0B53D]">
+                        {{ __('API docs') }}
+                    </a>
                     <x-language-switcher />
                     <x-theme-switcher />
 

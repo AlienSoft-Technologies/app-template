@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\DataResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,9 +33,10 @@ class AuthController extends Controller
 
         $token = $user->createToken($validated['device_name']);
 
-        return response()->json([
+        return DataResource::make([
+            'message' => __('API token created successfully.'),
             'token' => $token->plainTextToken,
-        ], 201);
+        ])->response()->setStatusCode(201);
     }
 
     /**
@@ -42,7 +44,17 @@ class AuthController extends Controller
      */
     public function destroy(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()?->delete();
+
+        return response()->json(status: 204);
+    }
+
+    /**
+     * Revoke every API token owned by the authenticated user.
+     */
+    public function destroyAll(Request $request): JsonResponse
+    {
+        $request->user()->tokens()->delete();
 
         return response()->json(status: 204);
     }

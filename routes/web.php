@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PendingActionController;
@@ -17,6 +18,12 @@ use App\Models\Organisation;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+Route::get('docs/postman', [ApiDocsController::class, 'postman'])->name('docs.postman');
+Route::get('docs', [ApiDocsController::class, 'show'])->name('docs.index');
+Route::get('docs/{page}', [ApiDocsController::class, 'show'])
+    ->where('page', '[A-Za-z0-9-]+')
+    ->name('docs.show');
 
 // TEMPORARY: UI component demo. Delete after verification.
 Route::view('component-demo', 'component-demo');

@@ -1,9 +1,2 @@
 models:
-  Integration:
-    category: string
-    name: string
-    icon_path: string #relative path to icon to be rendered
-    description: string nullable
-    config: json
-    status: enum:not-connected,connected,paused default:not-connected
-    softDeletes
+  #define here
